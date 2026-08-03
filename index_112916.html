@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Resgate de Conta Gemada - FF</title>
+    <!-- Fontes Premium de Alta Performance -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- RESET & PALETA CYBERPUNK --- */
+        :root {
+            --primary: #00f0ff;
+            --primary-glow: rgba(0, 240, 255, 0.4);
+            --secondary: #0077ff;
+            --secondary-glow: rgba(0, 119, 255, 0.3);
+            --dark-bg: #030712;
+            --card-bg: rgba(6, 11, 25, 0.85);
+            --border-glow: rgba(0, 240, 255, 0.15);
+            --success: #39ff14;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: var(--dark-bg);
+            background-image: 
+                radial-gradient(circle at 50% 10%, rgba(0, 119, 255, 0.15) 0%, transparent 60%),
+                radial-gradient(circle at 10% 80%, rgba(0, 240, 255, 0.08) 0%, transparent 40%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #f3f4f6;
+            overflow-x: hidden;
+            position: relative;
+            padding: 15px;
+        }
+
+        /* Canvas de Partículas em Background */
+        #particles-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* --- CONTAINER PRINCIPAL HUD --- */
+        .container {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-glow);
+            border-radius: 24px;
+            padding: 30px 24px;
+            text-align: center;
+            box-shadow: 
+                0 20px 50px rgba(0, 0, 0, 0.5),
+                inset 0 0 20px rgba(0, 240, 255, 0.05);
+            z-index: 10;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+            animation: containerSpawn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Detalhes de Cantos Tecnológicos (HUD) */
+        .container::before, .container::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-color: var(--primary);
+            border-style: solid;
+            pointer-events: none;
+        }
+        .container::before {
+            top: 12px; left: 12px;
+            border-width: 2px 0 0 2px;
+        }
+        .container::after {
+            bottom: 12px; right: 12px;
+            border-width: 0 2px 2px 0;
+        }
+
+        @keyframes containerSpawn {
+            0% { transform: translateY(30px) scale(0.95); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        /* --- LOGO / TÍTULO CYBER --- */
+        .header-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            letter-spacing: 4px;
+            color: var(--primary);
+            text-shadow: 0 0 10px var(--primary-glow);
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .titulo-wrapper {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.1rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+            line-height: 1.1;
+            margin-bottom: 15px;
+        }
+
+        .text-neon {
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .text-cyan {
+            color: var(--primary);
+            text-shadow: 0 0 15px var(--primary-glow);
+            position: relative;
+            display: inline-block;
+        }
+
+        /* Linha Decorativa Cyber */
+        .cyber-line {
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            margin: 0 auto 20px auto;
+            position: relative;
+        }
+        .cyber-line::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 6px; height: 6px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--primary);
+        }
+
+        p.desc {
+            color: #9ca3af;
+            font-size: 1.05rem;
+            line-height: 1.5;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+
+        /* --- BOTÃO DE AÇÃO PREMIUM --- */
+        .btn-outer-glow {
+            position: relative;
+            width: 100%;
+            border-radius: 12px;
+            padding: 3px;
+            background: linear-gradient(90deg, var(--secondary), var(--primary), var(--secondary));
+            background-size: 200% auto;
+            animation: gradientMove 3s linear infinite;
+            box-shadow: 0 0 20px rgba(0, 119, 255, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .btn-outer-glow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.6);
+        }
+
+        .btn-outer-glow:active {
+            transform: translateY(1px);
+        }
+
+        .btn-main {
+            width: 100%;
+            background: #020617;
+            border: none;
+            color: #ffffff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            padding: 16px;
+            border-radius: 9px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Brilho interno ao passar o mouse */
+        .btn-main::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            transition: 0.5s;
+        }
+
+        .btn-outer-glow:hover .btn-main::before {
+            left: 100%;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- TELA DE SINCRO (LOADER) --- */
+        .loader-box {
+            display: none;
+            padding: 20px 0;
+        }
+
+        .loader-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            color: #ffffff;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+            animation: pulseText 1.5s infinite ease-in-out;
+        }
+
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.7; text-shadow: 0 0 5px rgba(255, 255, 255, 0.1); }
+            50% { opacity: 1; text-shadow: 0 0 15px var(--primary-glow); }
+        }
+
+        .bar-container {
+            width: 100%;
+            height: 14px;
+            background: rgba(0, 17, 51, 0.5);
+            margin: 20px 0;
+            border-radius: 30px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            position: relative;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        .bar-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            box-shadow: 0 0 15px var(--primary);
+            border-radius: 30px;
+            position: relative;
+        }
+
+        /* Efeito de Scanner correndo na barra */
+        .bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.4),
+                transparent
+            );
+            animation: scanBar 1.2s infinite;
+        }
+
+        @keyframes scanBar {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .loader-status-wrapper {
+            background: rgba(0,0,0,0.4);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 240, 255, 0.08);
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loader-status {
+            font-size: 0.95rem;
+            color: var(--primary);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        /* --- TELA FINAL (MOCKUP DE CONTA PREMIUM) --- */
+        .final-screen {
+            display: none;
+            animation: cardReveal 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes cardReveal {
+            0% { opacity: 0; transform: scale(0.9) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* CARD DA CONTA GEMADA */
+        .card-preview {
+            background: linear-gradient(135deg, rgba(10, 20, 40, 0.95) 0%, rgba(5, 10, 20, 0.98) 100%);
+            border-radius: 16px;
+            padding: 20px;
+            border: 2px solid var(--primary);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 0 25px rgba(0, 240, 255, 0.25),
+                inset 0 0 15px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Varredura Laser de Criptografia */
+        .laser-scanner {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            box-shadow: 0 0 10px var(--primary);
+            animation: laserScan 2.5s infinite linear;
+            z-index: 5;
+        }
+
+        @keyframes laserScan {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        /* UI do Card de Conta Gamer */
+        .card-header-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+            padding-bottom: 10px;
+        }
+
+        .badge-level {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.4);
+        }
+
+        .id-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            color: #6b7280;
+            letter-spacing: 1px;
+        }
+
+        /* SVG Avatar do Card Autogerado */
+        .avatar-container {
+            position: relative;
+            width: 100%;
+            height: 150px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 15px;
+            background: radial-gradient(circle, rgba(0, 119, 255, 0.2) 0%, transparent 70%);
+            border-radius: 8px;
+        }
+
+        .avatar-svg {
+            width: 100px;
+            height: 100px;
+            filter: drop-shadow(0 0 12px var(--primary-glow));
+        }
+
+        .overlay-lock {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: rgba(3, 7, 18, 0.85);
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+            z-index: 6;
+            box-shadow: 0 0 20px var(--primary);
+            animation: pulseLock 2s infinite alternate;
+        }
+
+        @keyframes pulseLock {
+            0% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 15px var(--primary); }
+            100% { transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 0 25px var(--primary); }
+        }
+
+        /* Metadados da Conta (Para parecer super realista) */
+        .account-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            text-align: left;
+            margin-top: 15px;
+        }
+
+        .meta-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        .meta-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+            text-transform: uppercase;
+        }
+
+        .meta-val {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #fff;
+            margin-top: 2px;
+        }
+
+        .meta-val.rarity {
+            color: var(--primary);
+            text-shadow: 0 0 8px var(--primary-glow);
+        }
+
+        /* Mensagem de Sucesso Polida */
+        .success-msg {
+            background: rgba(57, 255, 20, 0.08);
+            border-left: 4px solid var(--success);
+            border-radius: 0 10px 10px 0;
+            padding: 15px;
+            font-size: 0.95rem;
+            text-align: left;
+            margin-bottom: 25px;
+            line-height: 1.4;
+            border-top: 1px solid rgba(57, 255, 20, 0.1);
+            border-bottom: 1px solid rgba(57, 255, 20, 0.1);
+            border-right: 1px solid rgba(57, 255, 20, 0.1);
+        }
+
+        .success-msg b {
+            color: var(--success);
+            text-shadow: 0 0 10px rgba(57, 255, 20, 0.2);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+        }
+
+        /* Estilo customizado do botão de desbloqueio */
+        .btn-unlock-container {
+            background: linear-gradient(90deg, #10b981, var(--success), #10b981) !important;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4) !important;
+        }
+
+        .btn-unlock-container:hover {
+            box-shadow: 0 0 25px rgba(57, 255, 20, 0.6) !important;
+        }
+
+        /* --- FEED DE ATIVIDADES EM TEMPO REAL --- */
+        .live-feed-box {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(6, 11, 25, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 12px 20px;
+            margin-top: 20px;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .pulse-indicator {
+            width: 8px;
+            height: 8px;
+            background-color: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--success);
+            animation: pulseDot 1s infinite alternate;
+            flex-shrink: 0;
+        }
+
+        @keyframes pulseDot {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1.3); opacity: 1; }
+        }
+
+        .feed-text-slider {
+            font-size: 0.88rem;
+            color: #9ca3af;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .feed-username {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .feed-action {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        /* --- UTILITÁRIOS --- */
+        .active {
+            display: block !important;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+
+        /* Responsividade Extra */
+        @media (max-width: 375px) {
+            .container {
+                padding: 24px 16px;
+            }
+            .titulo-wrapper {
+                font-size: 1.8rem;
+            }
+            .meta-val {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Partículas Dinâmicas Canvas de Fundo -->
+<canvas id="particles-canvas"></canvas>
+
+<!-- Container HUD Centralizado -->
+<div class="container">
+
+    <!-- PASSO 1: TELA INICIAL -->
+    <div id="step1">
+        <div class="header-logo">SISTEMA RECOMPENSAS</div>
+        <div class="titulo-wrapper">
+            <span class="text-neon">CONTA</span> <span class="text-cyan">GEMADA</span>
+        </div>
+        <div class="cyber-line"></div>
+        <p class="desc">
+            Nosso banco de dados identificou credenciais ativas prontas para liberação. Sincronize seu dispositivo para reivindicar agora!
+        </p>
+        
+        <div class="btn-outer-glow" onclick="proximo()">
+            <button class="btn-main">
+                <span>RESGATAR CONTA</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- PASSO 2: SINCRO (BARRA DE CARREGAMENTO) -->
+    <div id="step2" class="loader-box">
+        <h2 class="loader-title">CONECTANDO PROTOCOLO...</h2>
+        <div class="bar-container">
+            <div class="bar-fill" id="progress-bar"></div>
+        </div>
+        <div class="loader-status-wrapper">
+            <p class="loader-status" id="status-label">Acessando barramento de dados...</p>
+        </div>
+    </div>
+
+    <!-- PASSO 3: TELA FINAL -->
+    <div id="step3" class="final-screen">
+        <div class="titulo-wrapper" style="margin-bottom: 5px;">
+            <span class="text-neon">CONTA</span> <span class="text-cyan" style="color:#ef4444; text-shadow:0 0 15px rgba(239,68,68,0.5);">BLOQUEADA</span>
+        </div>
+        <div class="cyber-line" style="background: linear-gradient(90deg, transparent, #ef4444, transparent);"></div>
+        
+        <!-- Premium Auto-generated Card Layout -->
+        <div class="card-preview">
+            <div class="laser-scanner"></div>
+            <div class="overlay-lock">🔒</div>
+            
+            <div class="card-header-stats">
+                <span class="badge-level" id="card-level">LEVEL 72</span>
+                <span class="id-label" id="card-id">UID: 4851***29</span>
+            </div>
+
+            <div class="avatar-container">
+                <!-- SVG Gamer Avatar de Alta Qualidade para representar a conta -->
+                <svg class="avatar-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" fill="#0c152b" stroke="#00f0ff" stroke-width="2" stroke-dasharray="4 4"/>
+                    <!-- Desenho estilizado de Máscara Samurai / Caveira Cyberpunk Gamer -->
+                    <path d="M50 25 L35 45 L35 60 L50 75 L65 60 L65 45 Z" fill="#1e293b" stroke="#00f0ff" stroke-width="2"/>
+                    <path d="M42 45 L48 48 L42 52 Z" fill="#00f0ff"/>
+                    <path d="M58 45 L52 48 L58 52 Z" fill="#00f0ff"/>
+                    <path d="M45 60 Q50 65 55 60" stroke="#00f0ff" stroke-width="2"/>
+                    <path d="M30 35 L40 40" stroke="#00f0ff" stroke-width="1.5"/>
+                    <path d="M70 35 L60 40" stroke="#00f0ff" stroke-width="1.5"/>
+                </svg>
+            </div>
+
+            <!-- Dados Técnicos da Conta Fictícia para credibilidade -->
+            <div class="account-meta-grid">
+                <div class="meta-item">
+                    <div class="meta-label">Raridades</div>
+                    <div class="meta-val rarity" id="card-rarity">Angelical + Viajante</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Emotes Raros</div>
+                    <div class="meta-val" id="card-emotes">52 Ativos</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Passes de Elite</div>
+                    <div class="meta-val" id="card-passes">18 Concluídos</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Skins de Armas</div>
+                    <div class="meta-val" id="card-weapons">85 Lendárias</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="success-msg">
+            ✅ <b>RESERVADO COM SUCESSO!</b><br>
+            A conta foi alocada temporariamente no IP do seu aparelho. Conclua a validação de segurança para liberar o acesso.
+        </div>
+        
+        <div class="btn-outer-glow btn-unlock-container" onclick="desbloquear()">
+            <button class="btn-main" style="background:#022c22;">
+                <span>DESBLOQUEAR CONTA</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<!-- Feed de Resgate em Tempo Real -->
+<div class="live-feed-box">
+    <div class="pulse-indicator"></div>
+    <div class="feed-text-slider" id="feed-slider">
+        Carregando atividades de rede...
+    </div>
+</div>
+
+<script>
+    /* --- PARTÍCULAS CANVAS DE ALTO DESEMPENHO (CYBER FLAKES) --- */
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let particlesArray = [];
+    const numberOfParticles = 40;
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    class Particle {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 2 + 0.8;
+            this.speedX = (Math.random() * 0.4) - 0.2;
+            this.speedY = -(Math.random() * 0.8 + 0.3); // sobe sutilmente
+            this.color = Math.random() > 0.5 ? 'rgba(0, 240, 255, 0.25)' : 'rgba(0, 119, 255, 0.15)';
+        }
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            if (this.y < 0) {
+                this.y = canvas.height;
+                this.x = Math.random() * canvas.width;
+            }
+            if (this.x < 0 || this.x > canvas.width) {
+                this.speedX = -this.speedX;
+            }
+        }
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fillStyle = this.color;
+            ctx.shadowBlur = 5;
+            ctx.shadowColor = this.color;
+            ctx.fill();
+        }
+    }
+
+    function initParticles() {
+        particlesArray = [];
+        for (let i = 0; i < numberOfParticles; i++) {
+            particlesArray.push(new Particle());
+        }
+    }
+    initParticles();
+
+    function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < particlesArray.length; i++) {
+            particlesArray[i].update();
+            particlesArray[i].draw();
+        }
+        requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    /* --- FEED DINÂMICO DE ATIVIDADES --- */
+    const nicknames = ["GamerFF", "Nobru_v7", "Coringa_X", "Tiozao_01", "B4_Kauan", "LevelUp_9", "Babi_loud", "Cerol_f", "Bak_lindo", "Two9_ff", "Thurzin_xp", "Ghost_ff", "Vinizx", "Sharii_ff", "Weedzao", "Lzinn_v"];
+    const rarities = ["Calça Angelical", "Passe Steampunk", "Mestre S2", "Punho Ardente", "Gola Alta Preta", "AK47 Dragão", "MP40 Cobra", "Conjunto Alok"];
+    
+    function updateLiveFeed() {
+        const randomNick = nicknames[Math.floor(Math.random() * nicknames.length)];
+        const randomRarity = rarities[Math.floor(Math.random() * rarities.length)];
+        const randomLvl = Math.floor(Math.random() * 25) + 55; // Níveis entre 55 e 80
+        const slider = document.getElementById('feed-slider');
+        
+        // Formato anonimizado para mais realismo (ex: Nobru_***)
+        const obscuredNick = randomNick.substring(0, 4) + "***" + (randomNick.substring(7) || "");
+
+        slider.style.opacity = 0;
+        setTimeout(() => {
+            slider.innerHTML = `<span class="feed-username">${obscuredNick}</span> resgatou Lvl ${randomLvl} com <span class="feed-action">${randomRarity}</span> agora mesmo!`;
+            slider.style.opacity = 1;
+            slider.style.transition = "opacity 0.4s ease-in-out";
+        }, 400);
+    }
+    setInterval(updateLiveFeed, 4000);
+    updateLiveFeed();
+
+    /* --- ENGENHARIA DE SIMULAÇÃO DOS PASSOS --- */
+    function proximo() {
+        document.getElementById("step1").classList.add("hidden");
+        document.getElementById("step2").classList.add("active");
+
+        const progressBar = document.getElementById("progress-bar");
+        const statusLabel = document.getElementById("status-label");
+
+        // Fases técnicas do carregamento gamer
+        const statusSteps = [
+            { t: 0, text: "Buscando servidores Garena API..." },
+            { t: 15, text: "Estabelecendo Handshake SSL seguro..." },
+            { t: 30, text: "Verificando integridade do cache..." },
+            { t: 45, text: "Extraindo hash de login..." },
+            { t: 60, text: "Descriptografando ID da Conta..." },
+            { t: 75, text: "Vinculando ID de sessão ao aparelho..." },
+            { t: 90, text: "Sincronização concluída!" }
+        ];
+
+        let width = 0;
+        const totalDuration = 3500; // 3.5 segundos
+        const intervalTime = 50;
+        const stepAmount = (100 / (totalDuration / intervalTime));
+
+        const timer = setInterval(() => {
+            width += stepAmount;
+            if (width >= 100) {
+                width = 100;
+                clearInterval(timer);
+                finalizarSincro();
+            }
+            progressBar.style.width = width + "%";
+
+            // Atualiza textos técnicos baseado no progresso
+            const currentStep = statusSteps.reduce((prev, curr) => {
+                return (width >= curr.t) ? curr : prev;
+            });
+            statusLabel.textContent = currentStep.text;
+        }, intervalTime);
+    }
+
+    function finalizarSincro() {
+        setTimeout(() => {
+            document.getElementById("step2").classList.remove("active");
+            document.getElementById("step3").classList.add("active");
+
+            // Geradores Dinâmicos de Dados para o Card para aumentar a autenticidade
+            const randomID = Math.floor(Math.random() * 80000000) + 10000000;
+            const randomLevelVal = Math.floor(Math.random() * 15) + 65; // Levels entre 65 e 80
+            const randomPasses = Math.floor(Math.random() * 10) + 12;
+            const randomWeapons = Math.floor(Math.random() * 40) + 50;
+            
+            // Escolhe de forma inteligente raridades famosas do FF
+            const premiumRarities = [
+                "Angelical + Punho Ardente",
+                "Passe Antigo + Gola Alta",
+                "Skins Incubadora + Bandeirão",
+                "Calça Angelical Azul + Dunk Master"
+            ];
+            const chosenRarity = premiumRarities[Math.floor(Math.random() * premiumRarities.length)];
+
+            document.getElementById("card-id").textContent = `UID: ${randomID}***`;
+            document.getElementById("card-level").textContent = `LEVEL ${randomLevelVal}`;
+            document.getElementById("card-rarity").textContent = chosenRarity;
+            document.getElementById("card-passes").textContent = `${randomPasses} Concluídos`;
+            document.getElementById("card-weapons").textContent = `${randomWeapons} Lendárias`;
+        }, 500);
+    }
+
+    function desbloquear() {
+        window.location.href = "https://www.tiktok.com/d/4/ZS9hDBYJrtXnH-lIBv3/";
+    }
+</script>
+
+</body>
+</html>
